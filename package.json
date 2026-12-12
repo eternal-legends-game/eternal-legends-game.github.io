@@ -1,0 +1,27 @@
+{
+  "name": "eternal-legends",
+  "private": true,
+  "version": "0.0.1",
+  "description": "ETERNAL LEGENDS — personal single-player anime fantasy gacha idle RPG for desktop and mobile browsers.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "phaser": "4.2.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

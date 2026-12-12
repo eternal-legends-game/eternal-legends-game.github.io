@@ -1,0 +1,62 @@
+/* ETERNAL LEGENDS — global styles for the DOM UI layer. Palette from Aren Valen's character sheet. */
+:root {
+  --el-navy: #0b1026;
+  --el-gold: #f7d793;
+  --el-gold-deep: #d4af37;
+  --el-royal: #2647a5;
+  --el-text: #e8ecff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100dvh; /* dvh: avoids the mobile address-bar resize jump */
+  overflow: hidden;
+  background: var(--el-navy);
+  color: var(--el-text);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+}
+
+#game { position: fixed; inset: 0; }
+
+/* UI overlay sits above the canvas; it only captures input where it has elements. */
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+
+.version-tag {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  font-size: 12px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Landscape-only game: phones held in portrait see this overlay. */
+.rotate-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  background: var(--el-navy);
+  color: var(--el-gold);
+  font-size: 18px;
+}
+.rotate-icon { font-size: 64px; animation: el-spin 2.4s ease-in-out infinite; }
+.rotate-sub { font-size: 14px; opacity: 0.75; margin: 0; }
+
+@keyframes el-spin { 0%, 30% { transform: rotate(0deg); } 70%, 100% { transform: rotate(90deg); } }
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-overlay { display: flex; }
+}
