@@ -16,6 +16,8 @@
 
 Not used: GSAP, Howler, Spine, any backend.
 
+**Stale-cache guard (until the PWA service worker, Phase 4):** GitHub Pages serves `index.html` with `Cache-Control: max-age=600`, and each deploy deletes the previous build's hashed assets. A cached page then requests missing files (404, blank screen). An inline script in `index.html` catches a failed `<script>`/`<link>` load and reloads once with `?r=<timestamp>` (guard flag `el_stale_reload` in sessionStorage prevents loops); `main.ts` clears the flag and strips `?r` after a successful boot.
+
 ## 2. Layers (§C-3)
 ```
 ui (Preact)        view (Phaser)          ← presentation only

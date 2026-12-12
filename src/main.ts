@@ -7,4 +7,23 @@ import { GAME_VERSION } from './core/version';
 createGame('game');
 mountUi(document.getElementById('ui')!);
 
+clearStaleReloadGuard();
+
 console.info(`ETERNAL LEGENDS v${GAME_VERSION}`);
+
+/**
+ * The code loaded fine, so reset the stale-cache guard in index.html (allowing it to
+ * recover again after a future deploy) and drop its `?r=` cache-buster from the URL.
+ */
+function clearStaleReloadGuard(): void {
+  try {
+    sessionStorage.removeItem('el_stale_reload');
+  } catch {
+    // Storage unavailable (e.g. some private modes): nothing to clear.
+  }
+  const url = new URL(location.href);
+  if (url.searchParams.has('r')) {
+    url.searchParams.delete('r');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+}

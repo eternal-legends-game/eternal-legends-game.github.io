@@ -5,6 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#0b1026" />
     <title>ETERNAL LEGENDS</title>
+    <script>
+      // Stale-cache guard: GitHub Pages caches index.html for 10 minutes, but each deploy
+      // deletes the previous build's hashed JS/CSS. A cached page then points to files that
+      // no longer exist (blank screen). If a script or stylesheet fails to load, reload once
+      // with a unique query string so the browser fetches a fresh index.html.
+      // The flag is cleared by main.ts after a successful boot. Replaced by the PWA service
+      // worker update flow in Phase 4.
+      window.addEventListener(
+        'error',
+        function (e) {
+          var t = e.target;
+          if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
+          try {
+            if (sessionStorage.getItem('el_stale_reload')) return;
+            sessionStorage.setItem('el_stale_reload', '1');
+          } catch (_) {
+            return;
+          }
+          location.replace(location.pathname + '?r=' + Date.now());
+        },
+        true
+      );
+    </script>
     <link rel="stylesheet" href="/src/ui/styles/global.css" />
   </head>
   <body>
