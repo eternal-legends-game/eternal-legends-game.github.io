@@ -54,7 +54,8 @@ Heroes are `HeroDef` objects in `src/content/heroes/`: id, name, element, role, 
 - Request `navigator.storage.persist()` on first entry.
 
 ## 7. Rendering & performance
-- Logical resolution 1280×720, `Scale.FIT`, centred. Landscape only (portrait phones → rotate overlay).
+- **Safe area 1280×720 with `Scale.EXPAND`:** the game area grows to fill any screen shape (e.g. 20:9 phone → ~1940×720; 4:3 tablet → 1280×960), so there are no black bars. Characters, HUD and text stay inside the centred 1280×720 safe area; backgrounds and decoration must cover up to ~21:9 wide and 4:3 tall. Scenes lay out from `scale.width/height` and re-layout on `RESIZE`. Landscape only (portrait phones → rotate overlay).
+- **Fullscreen:** on touch devices the first tap calls `scale.startFullscreen()` with `fullscreenTarget: document.body` (so the DOM UI stays visible). Works on Android Chrome; iPhone Safari doesn't support it, so iPhone gets fullscreen via PWA "Add to Home Screen" (Phase 4).
 - Atlases ≤ 2048² (per-hero battle atlas usually ≤ 1024²). Load per battle, unload after.
 - Pool damage numbers, hit sparks, projectiles. Quality presets Low/Medium/High.
 - Profile on a real mid-range Android phone from Phase 1 onward. Target 60 FPS with 10–15 units.

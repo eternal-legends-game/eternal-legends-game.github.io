@@ -21,6 +21,7 @@ Each entry: **date · decision · why**. Approved by the owner unless marked *pr
 | 015 | 2026-12-13 | **3 rarity tiers** (Rare / Epic / Legendary ~2–3%) with pity | Art cost per tier; Rare heroes become merge material. §D-19 |
 | 016 | 2026-12-13 | **Virtual servers in IndexedDB**: one document per server, atomic writes, rotating backups, migrations, export/import; first launch creates `server_1a` then shows server select (never auto-enter) | §F, §D-1 |
 | 017 | 2026-12-13 | **Static hosting on GitHub Pages under a free GitHub Organization** (repo `<org>.github.io`, public, deployed by GitHub Actions) + PWA; no backend/accounts. Never change the URL once friends play | Owner chose GitHub over Vercel (one account). A separate org gives the game its own origin, so its storage is fully separate from the owner's other github.io projects (e.g. Self Quest). Public repo accepted: others can view/fork, not modify |
+| 022 | 2026-12-13 | **`Scale.EXPAND` with a 1280×720 safe area** (replaces `FIT`) + tap-to-fullscreen on touch devices | Owner saw black side bars on a 20:9 phone. Commercial-style layout: fill the screen, keep important content in the safe area |
 | 021 | 2026-12-13 | All browser storage keys prefixed (`eternal-legends` DB, `el_` keys) | Defence in depth against name clashes with other games on similar hosts |
 | 018 | 2026-12-13 | **Roadmap order**: Phase 1 = Aren Valen animation slice before the save system | Risk first. §E-1, §J |
 | 019 | 2026-12-13 | Local player profiles **postponed** (P3); server records carry `profileId: 'local'` | §E-4 |

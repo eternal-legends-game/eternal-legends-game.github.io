@@ -10,10 +10,10 @@
 - [x] Docs: CLAUDE.md, README, DECISIONS, TECHNICAL_SPEC, GAME_DESIGN, ANIMATION_GUIDE, ASSET_PIPELINE, TASKS, DEVELOPMENT_LOG
 - [x] Git repository
 - [x] GitHub Actions deploy workflow (test → build → GitHub Pages)
-- [ ] **Owner:** create free GitHub Organization (its name becomes the permanent URL `<org>.github.io`)
-- [ ] **Owner:** create public, empty repo `<org>.github.io` in that org; Settings → Pages → Source: GitHub Actions
-- [ ] First commit + push (Claude, after the owner confirms)
-- [ ] Open the production URL on desktop and phone
+- [x] Owner: GitHub Organization `eternal-legends-game` + public repo `eternal-legends-game.github.io`, Pages source = GitHub Actions
+- [x] First commit + push; Actions run succeeded
+- [x] Production URL **https://eternal-legends-game.github.io/** loads (Phaser 4.2.1 WebGL, no console errors), checked in the browser pane
+- [ ] Owner: open the URL on a real phone
 
 ## Phase 1 — Aren Valen animation slice (P0)
 - [x] Owner: add `character_sheet.png` original (all 4 Aren Valen originals present)
