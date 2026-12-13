@@ -4,7 +4,11 @@ import { AnimationLabScene } from './scenes/AnimationLabScene';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './constants';
 import type { Route } from '../core/route';
 
+const SCENE_FOR_ROUTE: Record<Route, string> = { title: 'Boot', lab: 'AnimationLab' };
+
 export function createGame(parentId: string, route: Route = 'title'): Phaser.Game {
+  // Every scene is registered; only the current route's scene auto-starts (first in the list).
+  const scenes = route === 'lab' ? [AnimationLabScene, BootScene] : [BootScene, AnimationLabScene];
   return new Phaser.Game({
     type: Phaser.AUTO, // WebGL, with Canvas fallback
     parent: parentId,
@@ -23,6 +27,20 @@ export function createGame(parentId: string, route: Route = 'title'): Phaser.Gam
       antialias: true,
       powerPreference: 'high-performance',
     },
-    scene: route === 'lab' ? [AnimationLabScene] : [BootScene],
+    scene: scenes,
   });
+}
+
+/**
+ * Switch screens in place (no page reload), so fullscreen and loaded assets survive.
+ * Safe to call before the game has finished booting.
+ */
+export function switchRoute(game: Phaser.Game, route: Route): void {
+  const go = () => {
+    const target = SCENE_FOR_ROUTE[route];
+    for (const s of game.scene.getScenes(true)) if (s.scene.key !== target) game.scene.stop(s.scene.key);
+    if (!game.scene.isActive(target)) game.scene.start(target);
+  };
+  if (game.isBooted) go();
+  else game.events.once(Phaser.Core.Events.READY, go);
 }

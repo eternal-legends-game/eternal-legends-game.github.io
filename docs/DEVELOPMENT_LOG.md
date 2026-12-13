@@ -17,4 +17,13 @@
 - **Verified in the browser pane** (1280×720 and 740×340 touch emulation): all 7 animations, 4 expressions, speed slider, ultimate sequence, damage numbers; no console errors. Build + 23 tests pass (incl. keyframe sampling, easing, markers fire once, template sanity).
 - **Not verified:** real FPS. The browser pane was hidden (background throttling: 30–45 FPS readings and delayed texture loads are artefacts), so FPS must be checked on the owner's phone.
 
-- Pushed `f91989c`; deploy succeeded. **Owner confirmed on a real Android phone:** game fills the screen and tap-to-fullscreen hides the browser bar. Phase 0 complete.
+- Pushed `9dd561a`; deploy succeeded; live Lab verified loading.
+
+## 2026-12-13 — Phase 1 iteration 2 (owner phone feedback)
+Owner on Android: 91 FPS (performance fine), but: Lab not fullscreen, Aren looking the wrong way, skill looks plain, ultimate cut-in shows only the eyes, movement stiff.
+- **Facing:** the chibi master actually faces RIGHT (head turned right; shield is the front arm). Removed the mirroring and rewrote `humanoidSword` for forward = +x; the basic attack is now an overhead chop from behind (sword arm 0 → 115 → 292 → 360).
+- **Stiffness:** squash & stretch on the root, anticipation, expo/back easing with overshoot, staggered head/cape follow-through; damped **spring layer** in Puppet (cape, head, shield arm react to body velocity); bigger life layers; rotation blending takes the shortest path (360° → 0° no spin; unit-tested).
+- **Skill:** dash afterimages (`Puppet.spawnAfterimage`), dust puffs, pulsing shield glow while charging, shield-bash shockwave rings + glow flash, dummy knockback, camera zoom punch (also on normal hits).
+- **Ultimate cut-in:** two layers (dimmed full-width background + main image sized by height showing hair→chest, soft edge fades), so the whole head fits on any screen shape.
+- **Fullscreen:** routes now switch scenes in place (`switchRoute`, no page reload), so fullscreen survives Title→Lab; tap-to-fullscreen helper (`src/view/fullscreen.ts`) also active in the Lab.
+- **Verified in the browser pane at 915×412:** facing, chop with trail, dash afterimages/glow/dust, full-head cut-in, Title↔Lab without reload, no console errors. Build + 25 tests pass. **Not verified:** real-phone fullscreen persistence and feel (needs the owner). **Owner confirmed on a real Android phone:** game fills the screen and tap-to-fullscreen hides the browser bar. Phase 0 complete.

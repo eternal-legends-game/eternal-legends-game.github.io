@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossed, lerpPose, sampleKeys, samplePart } from '../src/view/puppet/sample';
+import { angleDelta, crossed, lerpPose, sampleKeys, samplePart } from '../src/view/puppet/sample';
 import { EASES } from '../src/view/puppet/ease';
 import { humanoidSword } from '../src/view/puppet/templates/humanoidSword';
 import type { AnimDef, Key } from '../src/view/puppet/types';
@@ -43,6 +43,20 @@ describe('samplePart / lerpPose', () => {
   it('lerps all channels', () => {
     const p = lerpPose({ x: 0, y: 0, rot: 0, sx: 1, sy: 1 }, { x: 10, y: -10, rot: 90, sx: 2, sy: 0 }, 0.5);
     expect(p).toEqual({ x: 5, y: -5, rot: 45, sx: 1.5, sy: 0.5 });
+  });
+});
+
+describe('rotation blending takes the shortest path', () => {
+  it('angleDelta wraps to (-180, 180]', () => {
+    expect(angleDelta(0, 360)).toBeCloseTo(0);
+    expect(angleDelta(350, 10)).toBeCloseTo(20);
+    expect(angleDelta(10, 350)).toBeCloseTo(-20);
+    expect(angleDelta(0, 180)).toBeCloseTo(180);
+  });
+  it('blending a 360° sword swing back to idle does not spin', () => {
+    const from = { x: 0, y: 0, rot: 360, sx: 1, sy: 1 };
+    const to = { x: 0, y: 0, rot: 0, sx: 1, sy: 1 };
+    for (const u of [0.25, 0.5, 0.75, 1]) expect(Math.abs(lerpPose(from, to, u).rot - 360)).toBeLessThan(1e-9);
   });
 });
 

@@ -31,6 +31,18 @@ export class TrainingDummy extends Phaser.GameObjects.Container {
     });
   }
 
+  /** Slide back on a heavy hit and settle home. */
+  knockback(px: number): void {
+    this.scene.tweens.add({
+      targets: this.sprite,
+      x: { from: 0, to: px },
+      duration: 140,
+      ease: 'Quad.easeOut',
+      yoyo: true,
+      hold: 120,
+    });
+  }
+
   private static makeTexture(scene: Phaser.Scene): void {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     const W = 220;

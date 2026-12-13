@@ -1,12 +1,21 @@
+import { useEffect, useState } from 'preact/hooks';
 import { GAME_VERSION } from '../core/version';
-import type { Route } from '../core/route';
+import { routeFromHash } from '../core/route';
 import { LabPanel } from './lab/LabPanel';
 
 /**
  * Root of the DOM UI layer (menus, dialogs, battle HUD).
  * Phase 1: title link to the Animation Test Lab, the Lab panel, version tag, rotate overlay.
+ * Follows the URL hash so screens switch without a page reload.
  */
-export function App({ route }: { route: Route }) {
+export function App() {
+  const [route, setRoute] = useState(() => routeFromHash(location.hash));
+  useEffect(() => {
+    const onHash = () => setRoute(routeFromHash(location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   return (
     <>
       {route === 'title' && (

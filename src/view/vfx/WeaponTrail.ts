@@ -17,7 +17,7 @@ export class WeaponTrail {
 
   constructor(
     scene: Phaser.Scene,
-    private readonly color = 0xfff0b0,
+    private readonly color = 0xffd98a,
     private readonly lifeMs = 140,
   ) {
     this.g = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setDepth(500);
@@ -40,7 +40,7 @@ export class WeaponTrail {
     for (let i = 1; i < this.samples.length; i++) {
       const a = this.samples[i - 1]!;
       const b = this.samples[i]!;
-      const alpha = Math.max(0, 1 - b.age / this.lifeMs) * 0.85;
+      const alpha = Math.max(0, 1 - b.age / this.lifeMs) * 0.55;
       this.g.fillStyle(this.color, alpha);
       this.g.fillTriangle(a.base.x, a.base.y, a.tip.x, a.tip.y, b.tip.x, b.tip.y);
       this.g.fillTriangle(a.base.x, a.base.y, b.tip.x, b.tip.y, b.base.x, b.base.y);

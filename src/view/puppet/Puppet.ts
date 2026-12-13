@@ -50,6 +50,13 @@ export class Puppet extends Phaser.GameObjects.Container {
   private blend?: { from: Map<string, PartPose>; t: number; dur: number };
   private lifeTime = Math.random() * 10;
   private freezeMs = 0;
+  /** Secondary-motion springs: parts that lag behind and overshoot when the body moves. */
+  private readonly springs = new Map<string, { gain: number; max: number; x: number; v: number }>([
+    ['cape', { gain: 0.03, max: 20, x: 0, v: 0 }],
+    ['head', { gain: -0.012, max: 9, x: 0, v: 0 }],
+    ['arm_shield', { gain: -0.008, max: 6, x: 0, v: 0 }],
+  ]);
+  private prevRoot?: { x: number; y: number };
   private faceName = 'base';
   private pivotDots?: Phaser.GameObjects.Graphics;
 
@@ -172,7 +179,28 @@ export class Puppet extends Phaser.GameObjects.Container {
     }
 
     for (const [p, pose] of poses) this.lastPose.set(p, pose);
+    this.stepSprings(poses.get('root') ?? REST_POSE, dt);
     this.applyPose(poses);
+  }
+
+  /**
+   * Damped springs driven by the body's velocity: the cape swings back when lunging forward,
+   * the head lags then catches up. Adds life to every animation without authoring it.
+   */
+  private stepSprings(root: PartPose, dt: number): void {
+    if (dt <= 0) return;
+    const prev = this.prevRoot ?? { x: root.x, y: root.y };
+    const vx = (root.x - prev.x) / dt;
+    const vy = (root.y - prev.y) / dt;
+    this.prevRoot = { x: root.x, y: root.y };
+    const k = 170; // stiffness
+    const c = 13; // damping
+    const h = Math.min(dt, 1 / 30);
+    for (const s of this.springs.values()) {
+      const target = Phaser.Math.Clamp((vx + 0.4 * Math.abs(vy)) * s.gain, -s.max, s.max);
+      s.v += (k * (target - s.x) - c * s.v) * h;
+      s.x += s.v * h;
+    }
   }
 
   /** Scene-space position of a point given in rig pixels, attached to a part (e.g. the sword tip). */
@@ -187,6 +215,29 @@ export class Puppet extends Phaser.GameObjects.Container {
     const lx = w.x + dx * c - dy * s;
     const ly = w.y + dx * s + dy * c;
     return out.set(this.x + lx * this.scaleX, this.y + ly * this.scaleY);
+  }
+
+  /**
+   * Leave a fading, tinted copy of the current pose behind (dash afterimages).
+   * Drawn just behind the puppet; assumes the container itself is not rotated.
+   */
+  spawnAfterimage(tint: number, alpha: number, lifeMs: number): void {
+    const sx = this.scaleX;
+    const sy = this.scaleY;
+    for (const obj of this.list) {
+      if (!(obj instanceof Phaser.GameObjects.Image) || !obj.visible) continue;
+      const g = this.scene.add
+        .image(this.x + obj.x * sx, this.y + obj.y * sy, obj.texture.key)
+        .setOrigin(obj.originX, obj.originY)
+        .setRotation(obj.rotation)
+        .setScale(obj.scaleX * sx, obj.scaleY * sy)
+        .setTint(tint)
+        .setTintMode(Phaser.TintModes.FILL)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setAlpha(alpha)
+        .setDepth(this.depth - 1);
+      this.scene.tweens.add({ targets: g, alpha: 0, duration: lifeMs, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
+    }
   }
 
   setTintAll(color: number, fill: boolean): void {
@@ -217,27 +268,32 @@ export class Puppet extends Phaser.GameObjects.Container {
 
   /** Breathing and secondary motion, added on top of every animation. */
   private lifeLayer(part: string, base: PartPose, weight: number): PartPose {
-    if (!this.lifeEnabled || weight <= 0) return base;
+    const p = { ...base };
+    const spring = this.springs.get(part);
+    if (spring) p.rot += spring.x;
+    if (!this.lifeEnabled || weight <= 0) return p;
     const t = this.lifeTime;
     const breath = Math.sin((2 * Math.PI * t) / 2.4);
-    const p = { ...base };
     switch (part) {
       case 'torso':
-        p.sy += 0.014 * breath * weight;
-        p.sx -= 0.005 * breath * weight;
+        p.sy += 0.022 * breath * weight;
+        p.sx -= 0.008 * breath * weight;
+        p.rot += 0.8 * Math.sin((2 * Math.PI * t) / 3.6) * weight;
         break;
       case 'head':
-        p.rot += 1.3 * Math.sin((2 * Math.PI * t) / 3.1) * weight;
-        p.y += 1.2 * Math.sin((2 * Math.PI * t) / 2.4 - 0.5) * weight;
+        // Head follows the breath slightly late, with a slow look-around tilt.
+        p.rot += 2.2 * Math.sin((2 * Math.PI * t) / 3.1) * weight;
+        p.y += 1.6 * Math.sin((2 * Math.PI * t) / 2.4 - 0.7) * weight;
         break;
       case 'cape':
-        p.rot += 2.2 * Math.sin((2 * Math.PI * t) / 2.0 + 1) * weight;
+        p.rot += 3.2 * Math.sin((2 * Math.PI * t) / 2.0 + 1) * weight + 1.2 * Math.sin((2 * Math.PI * t) / 0.9) * weight;
         break;
       case 'arm_sword':
-        p.rot += 1.8 * Math.sin((2 * Math.PI * t) / 2.4 + 0.6) * weight;
+        p.rot += 2.6 * Math.sin((2 * Math.PI * t) / 2.4 + 0.6) * weight;
         break;
       case 'arm_shield':
-        p.rot -= 1.4 * Math.sin((2 * Math.PI * t) / 2.4 + 0.3) * weight;
+        p.rot -= 2 * Math.sin((2 * Math.PI * t) / 2.4 + 0.3) * weight;
+        p.y += 1.5 * breath * weight;
         break;
     }
     return p;

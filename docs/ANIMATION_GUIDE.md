@@ -15,6 +15,14 @@
 4. Pick an archetype template (`src/view/puppet/templates/`), override signature animations only.
 5. Check every animation in the Lab (`#lab`) at 0.1–0.3× speed for holes, ghost lines and seams.
 
+## Facing convention
+Heroes are drawn **facing right** (toward the enemy side): chibi masters must be generated facing right (head turned right, front arm toward the right). Templates use forward = +x and are never mirrored for heroes; enemies (left-facing art or mirrored) stand on the right.
+
+## Feel layers (automatic, on top of every animation)
+- **Life layers:** breathing, head tilt, cape/weapon sway (weighted per animation via `life`).
+- **Springs:** cape, head and shield arm lag behind and overshoot based on body velocity.
+- **Blending:** cross-fade between animations; rotations take the shortest path.
+
 ## Rig format (implemented: `src/view/puppet/types.ts`)
 - Part hierarchy: hair_back, body, cape, leg_l/r, arm_upper_l/r, arm_lower_l/r, hand_l/r, weapon, shield, head, face, hair_front.
 - Per part: texture frame, pivot (x, y), parent, z-order, rest offset/rotation.

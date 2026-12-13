@@ -9,10 +9,11 @@ import { DamageNumbers } from '../vfx/DamageNumbers';
 import { ensureVfxTextures, hitSpark, sparkle } from '../vfx/effects';
 import { playUltimateCutIn } from '../vfx/UltimateCutIn';
 import { WeaponTrail } from '../vfx/WeaponTrail';
+import { enableTapFullscreen } from '../fullscreen';
 
 const HERO = 'aren_valen';
 const BASE = `assets/heroes/${HERO}`;
-/** Rig-space points on Aren's sword (chibi master px â†’ rig px: (p - origin) * 0.5). */
+/** Rig-space points on Aren's sword (chibi master px -> rig px: (p - origin) * 0.5). */
 const SWORD_TIP: [number, number] = [(45 - 730) * 0.5, (1100 - 1168) * 0.5];
 const SWORD_BASE: [number, number] = [(330 - 730) * 0.5, (800 - 1168) * 0.5];
 const SHIELD_CENTER: [number, number] = [(1040 - 730) * 0.5, (670 - 1168) * 0.5];
@@ -35,6 +36,8 @@ export class AnimationLabScene extends Phaser.Scene {
   private busy = false;
   private rng = createRng(2026);
   private statusTimer = 0;
+  private afterimageTimer = 0;
+  private shieldGlow?: Phaser.GameObjects.Image;
   private offBus?: () => void;
 
   constructor() {
@@ -58,8 +61,9 @@ export class AnimationLabScene extends Phaser.Scene {
     this.ground = this.add.graphics().setDepth(-10);
     this.hero = new Puppet(this, 0, 0, rig, humanoidSword);
     const s = HERO_HEIGHT / rig.height;
-    this.hero.setScale(-s, s); // art faces left; heroes stand on the left facing right
+    this.hero.setScale(s, s); // art faces right, toward the enemy side
     this.hero.play('idle');
+    enableTapFullscreen(this, false);
     this.dummy = new TrainingDummy(this, 0, 0);
     this.trail = new WeaponTrail(this);
     this.numbers = new DamageNumbers(this);
@@ -87,13 +91,35 @@ export class AnimationLabScene extends Phaser.Scene {
 
     const anim = this.hero.animName;
     const t = this.hero.animTime;
-    // Trail only on the downward slash (a raised sword with a trail reads as a white block).
-    const swinging = anim === 'attack' && t > 0.28 && t < 0.5;
+    // Trail only on the overhead chop (a raised, still sword with a trail reads as a white block).
+    const swinging = anim === 'attack' && t > 0.315 && t < 0.46;
     if (swinging) this.trail.start();
     else this.trail.stop();
     const tip = this.hero.partPointToScene('arm_sword', SWORD_TIP[0], SWORD_TIP[1]);
     const base = this.hero.partPointToScene('arm_sword', SWORD_BASE[0], SWORD_BASE[1]);
     this.trail.update(d, tip, base);
+
+    // Aegis Charge: afterimages during the dash, shield glow while charging.
+    const charging = anim === 'skill' && t > 0.2 && t < 0.85;
+    if (anim === 'skill' && t > 0.22 && t < 0.46) {
+      this.afterimageTimer -= d;
+      if (this.afterimageTimer <= 0) {
+        this.afterimageTimer = 30;
+        this.hero.spawnAfterimage(0x9fd8ff, 0.55, 260);
+      }
+    }
+    if (charging) {
+      const sp = this.hero.partPointToScene('arm_shield', SHIELD_CENTER[0], SHIELD_CENTER[1]);
+      if (!this.shieldGlow) {
+        this.shieldGlow = this.add.image(sp.x, sp.y, 'vfx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe68a).setDepth(5);
+      }
+      const pulse = 1 + 0.12 * Math.sin(this.time.now / 60);
+      this.shieldGlow.setPosition(sp.x, sp.y).setScale(4.2 * pulse).setAlpha(0.75);
+    } else if (this.shieldGlow) {
+      const g = this.shieldGlow;
+      this.shieldGlow = undefined;
+      this.tweens.add({ targets: g, alpha: 0, scale: 6, duration: 250, onComplete: () => g.destroy() });
+    }
 
     this.statusTimer -= delta;
     if (this.statusTimer <= 0) {
@@ -164,9 +190,11 @@ export class AnimationLabScene extends Phaser.Scene {
       const crit = this.rng.chance(0.25);
       this.impact(chest.x, chest.y, crit ? 2 : 1);
       this.numbers.show(chest.x, chest.y - 40, { amount: this.rng.int(820, 980) * (crit ? 1.8 : 1), crit });
+    } else if (marker === 'dash') {
+      this.dashDust();
     } else if (marker === 'hit' && anim === 'skill') {
-      this.impact(chest.x, chest.y, 3);
-      this.numbers.show(chest.x, chest.y - 40, { amount: this.rng.int(1500, 1700) });
+      this.shieldBash(chest.x, chest.y);
+      this.numbers.show(chest.x, chest.y - 40, { amount: this.rng.int(1500, 1700), crit: true });
     } else if (marker === 'shieldUp') {
       const c = this.hero.partPointToScene('torso', CHEST[0], CHEST[1]);
       this.shieldBubble(c.x, c.y);
@@ -179,12 +207,56 @@ export class AnimationLabScene extends Phaser.Scene {
     }
   }
 
-  /** Hit feel: hit-stop, flash, sparks, shake. level 1 = normal, 2 = crit, 3 = heavy. */
+  /** Hit feel: hit-stop, flash, sparks, shake, camera punch. level 1 = normal, 2 = crit, 3 = heavy. */
   private impact(x: number, y: number, level: 1 | 2 | 3): void {
-    this.hero.freeze(level === 1 ? 55 : 90);
+    this.hero.freeze(level === 1 ? 60 : level === 2 ? 90 : 120);
     this.dummy.react(level > 1);
     hitSpark(this, x, y, 0xffe68a, level === 1 ? 14 : 26, this.speed);
-    this.cameras.main.shake(level === 1 ? 90 : 160, level === 1 ? 0.004 : 0.009);
+    this.cameras.main.shake(level === 1 ? 90 : 170, level === 1 ? 0.004 : 0.01);
+    this.cameraPunch(level === 1 ? 1.02 : 1.045);
+  }
+
+  /** Quick zoom-in and back: makes hits feel heavier. */
+  private cameraPunch(zoom: number): void {
+    const cam = this.cameras.main;
+    cam.zoomTo(zoom, 60, 'Quad.easeOut', true, (_c: Phaser.Cameras.Scene2D.Camera, p: number) => {
+      if (p >= 1) cam.zoomTo(1, 260, 'Quad.easeInOut', true);
+    });
+  }
+
+  /** Dust kicked up behind the feet when the dash starts. */
+  private dashDust(): void {
+    const feet = this.hero.partPointToScene('leg_l', (560 - 730) * 0.5, (1160 - 1168) * 0.5);
+    const em = this.add.particles(feet.x, feet.y, 'vfx_glow', {
+      x: { min: -30, max: 40 },
+      y: { min: -6, max: 4 },
+      speedX: { min: -320, max: -60 },
+      speedY: { min: -110, max: -20 },
+      scale: { start: 0.35, end: 1.1 },
+      alpha: { start: 0.45, end: 0 },
+      lifespan: { min: 300, max: 620 },
+      tint: [0xc8b79e, 0x9a8a74, 0xe0d4c0],
+      emitting: false,
+    });
+    em.setDepth(3);
+    em.timeScale = this.speed;
+    em.explode(22);
+    this.time.delayedCall(900, () => em.destroy());
+  }
+
+  /** Aegis Charge contact: shield-shaped shockwave, heavy hit, dummy knocked back. */
+  private shieldBash(x: number, y: number): void {
+    this.impact(x, y, 3);
+    this.dummy.knockback(46);
+    const add = Phaser.BlendModes.ADD;
+    for (let i = 0; i < 2; i++) {
+      const ring = this.add.ellipse(x - 50, y, 70, 150).setStrokeStyle(8 - i * 3, i ? 0xffffff : 0xffd34d, 1);
+      ring.setBlendMode(add).setDepth(602);
+      this.tweens.add({ targets: ring, scaleX: 2.6, scaleY: 1.8, alpha: 0, delay: i * 70, duration: 380, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    }
+    const flash = this.add.image(x - 40, y, 'vfx_glow').setBlendMode(add).setTint(0xfff2b0).setDepth(601).setScale(3);
+    this.tweens.add({ targets: flash, scale: 7, alpha: 0, duration: 320, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+    hitSpark(this, x - 30, y, 0xffd34d, 30, this.speed);
   }
 
   /** Golden barrier around a character (shield buff). */
@@ -230,11 +302,11 @@ export class AnimationLabScene extends Phaser.Scene {
     const ghostKey = puppetTextureKey(HERO, 'parts/arm_shield.png');
     const hs = Math.abs(this.hero.scaleX);
     const ghost = this.add.image(shield.x, shield.y - 30, ghostKey).setBlendMode(add).setDepth(455).setAlpha(0);
-    ghost.setTint(0xffe68a).setScale(-hs * 1.4, hs * 1.4);
+    ghost.setTint(0xffe68a).setScale(hs * 1.4);
     this.tweens.add({ targets: ghost, alpha: 0.85, duration: 120 });
     this.tweens.add({
       targets: ghost,
-      scaleX: -hs * 2.6,
+      scaleX: hs * 2.6,
       scaleY: hs * 2.6,
       y: shield.y - 90,
       duration: 700,

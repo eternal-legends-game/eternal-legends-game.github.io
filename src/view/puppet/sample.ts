@@ -36,11 +36,18 @@ export function samplePart(anim: AnimDef, part: string, t: number): PartPose {
   };
 }
 
+/** Signed shortest angular difference b - a in degrees, in (-180, 180]. */
+export function angleDelta(a: number, b: number): number {
+  const d = (((b - a) % 360) + 540) % 360 - 180;
+  return d === -180 ? 180 : d;
+}
+
+/** Blend two poses. Rotation takes the shortest path (360 blends to 0 without a spin). */
 export function lerpPose(a: PartPose, b: PartPose, u: number): PartPose {
   return {
     x: a.x + (b.x - a.x) * u,
     y: a.y + (b.y - a.y) * u,
-    rot: a.rot + (b.rot - a.rot) * u,
+    rot: a.rot + angleDelta(a.rot, b.rot) * u,
     sx: a.sx + (b.sx - a.sx) * u,
     sy: a.sy + (b.sy - a.sy) * u,
   };
