@@ -1,0 +1,191 @@
+{
+  "hero": "aren_valen",
+  "splash": {
+    "texture": "splash.png",
+    "size": [
+      1280,
+      720
+    ]
+  },
+  "generatedFrom": "assets-src\\heroes\\aren_valen\\rig\\cut.json",
+  "scale": 0.5,
+  "height": 580,
+  "parts": [
+    {
+      "name": "head",
+      "texture": "parts/head.png",
+      "parent": "torso",
+      "z": 60,
+      "pivot": [
+        -12.5,
+        -361.5
+      ],
+      "image": [
+        -155,
+        -580
+      ],
+      "size": [
+        274,
+        225
+      ]
+    },
+    {
+      "name": "arm_sword",
+      "texture": "parts/arm_sword.png",
+      "parent": "torso",
+      "z": 50,
+      "pivot": [
+        -92.5,
+        -291.5
+      ],
+      "image": [
+        -345,
+        -321
+      ],
+      "size": [
+        272,
+        290
+      ]
+    },
+    {
+      "name": "arm_shield",
+      "texture": "parts/arm_shield.png",
+      "parent": "torso",
+      "z": 45,
+      "pivot": [
+        65,
+        -284
+      ],
+      "image": [
+        50,
+        -394
+      ],
+      "size": [
+        177,
+        294
+      ]
+    },
+    {
+      "name": "leg_l",
+      "texture": "parts/leg_l.png",
+      "parent": "root",
+      "z": 20,
+      "pivot": [
+        -65,
+        -164
+      ],
+      "image": [
+        -125,
+        -187
+      ],
+      "size": [
+        95,
+        190
+      ]
+    },
+    {
+      "name": "leg_r",
+      "texture": "parts/leg_r.png",
+      "parent": "root",
+      "z": 22,
+      "pivot": [
+        42.5,
+        -159
+      ],
+      "image": [
+        10,
+        -182
+      ],
+      "size": [
+        114,
+        178
+      ]
+    },
+    {
+      "name": "torso",
+      "texture": "parts/torso.png",
+      "parent": "root",
+      "z": 30,
+      "pivot": [
+        -10,
+        -174
+      ],
+      "image": [
+        -128,
+        -378
+      ],
+      "size": [
+        208,
+        223
+      ]
+    },
+    {
+      "name": "cape",
+      "texture": "parts/cape.png",
+      "parent": "torso",
+      "z": 10,
+      "pivot": [
+        -10,
+        -304
+      ],
+      "image": [
+        -205,
+        -374
+      ],
+      "size": [
+        361,
+        345
+      ]
+    }
+  ],
+  "faces": [
+    {
+      "name": "neutral",
+      "texture": "faces/neutral.png",
+      "image": [
+        -154.5,
+        -579.5
+      ],
+      "size": [
+        274,
+        277
+      ]
+    },
+    {
+      "name": "battle",
+      "texture": "faces/battle.png",
+      "image": [
+        -154.5,
+        -579.5
+      ],
+      "size": [
+        274,
+        275
+      ]
+    },
+    {
+      "name": "hurt",
+      "texture": "faces/hurt.png",
+      "image": [
+        -154.5,
+        -579.5
+      ],
+      "size": [
+        274,
+        275
+      ]
+    },
+    {
+      "name": "ultimate",
+      "texture": "faces/ultimate.png",
+      "image": [
+        -154.5,
+        -579.5
+      ],
+      "size": [
+        274,
+        275
+      ]
+    }
+  ]
+}

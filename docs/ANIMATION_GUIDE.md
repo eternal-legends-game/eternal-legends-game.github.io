@@ -8,7 +8,14 @@
 - Ultimates: **splash-art cut-in** (dim → slide-in with parallax + speed lines + name → flash → battlefield effect).
 - Everything runs on Phaser's clock so battle speed and pause apply.
 
-## Rig format (Phase 1 will finalise)
+## How to add a hero (current pipeline)
+1. Put originals in `assets-src/heroes/<id>/original/` (see ASSET_PIPELINE).
+2. Write `assets-src/heroes/<id>/rig/cut.json` (copy Aren's): part polygons in master-image pixels, priority order, pivots, `grow`/`growDark` for weapons, `fill` polygons for hidden areas behind moving parts. Use `node tools/grid.mjs <img> <out> 25 x,y,w,h scale` to measure coordinates, and `--debug <dir>` on the cutter to see an ownership map.
+3. `node tools/cut-parts.mjs <id>` → `public/assets/heroes/<id>/` (parts, faces, splash, rig.json).
+4. Pick an archetype template (`src/view/puppet/templates/`), override signature animations only.
+5. Check every animation in the Lab (`#lab`) at 0.1–0.3× speed for holes, ghost lines and seams.
+
+## Rig format (implemented: `src/view/puppet/types.ts`)
 - Part hierarchy: hair_back, body, cape, leg_l/r, arm_upper_l/r, arm_lower_l/r, hand_l/r, weapon, shield, head, face, hair_front.
 - Per part: texture frame, pivot (x, y), parent, z-order, rest offset/rotation.
 - Animations: keyframe tracks per part (rotation, offset, scale, alpha, texture swap) with easing and **event markers** (`hit`, `spawnVfx`, `sfx`, `footstep`). Markers are cosmetic; gameplay hit timing comes from skill data.

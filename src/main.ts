@@ -1,11 +1,16 @@
 import { createGame } from './view/game';
 import { mountUi } from './ui/mount';
 import { GAME_VERSION } from './core/version';
+import { routeFromHash } from './core/route';
 
 // Entry point: the Phaser canvas (battle, cinematics) and the DOM UI overlay (menus, HUD)
 // are separate layers. Neither owns game state; see docs/TECHNICAL_SPEC.md.
-createGame('game');
-mountUi(document.getElementById('ui')!);
+const route = routeFromHash(location.hash);
+createGame('game', route);
+mountUi(document.getElementById('ui')!, route);
+
+// Dev routing: switching screens by hash simply reloads into the new route.
+window.addEventListener('hashchange', () => location.reload());
 
 clearStaleReloadGuard();
 

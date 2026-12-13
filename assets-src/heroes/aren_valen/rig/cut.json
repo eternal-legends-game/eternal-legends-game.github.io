@@ -1,0 +1,90 @@
+﻿{
+  "$comment": "Cut definition for Aren Valen's chibi master. All coordinates are in chibi_master.png pixels (1312x1199). Parts are listed in PRIORITY order: a pixel belongs to the first part whose polygons contain it; the 'default' part takes every remaining opaque pixel. 'grow' lets a part absorb N px of lower-priority neighbours (its own line-art outline). 'fill' polygons are hidden areas that get auto-filled from the part's own colours so no holes appear when neighbouring parts move; they should follow the part's plausible hidden shape. 'z' is draw order (low = back).",
+  "source": "assets-src/heroes/aren_valen/original/chibi_master.png",
+  "faces": {
+    "source": "assets-src/heroes/aren_valen/original/faces.png",
+    "names": ["neutral", "battle", "hurt", "ultimate"],
+    "columns": 4
+  },
+  "splash": {
+    "source": "assets-src/heroes/aren_valen/original/splash_clean.png",
+    "width": 1280
+  },
+  "scale": 0.5,
+  "origin": [730, 1168],
+  "default": "cape",
+  "parts": [
+    {
+      "name": "head",
+      "z": 60,
+      "grow": 2,
+      "parent": "torso",
+      "pivot": [705, 445],
+      "polygons": [[[400, 0], [1000, 0], [1000, 380], [940, 400], [880, 438], [800, 456], [720, 448], [640, 432], [560, 422], [500, 420], [420, 410]]]
+    },
+    {
+      "name": "arm_sword",
+      "z": 50,
+      "grow": 4,
+      "growDark": 12,
+      "parent": "torso",
+      "pivot": [545, 585],
+      "polygons": [
+        [[450, 545], [520, 540], [570, 560], [565, 640], [555, 700], [520, 720], [505, 760], [470, 775], [435, 765], [425, 700], [440, 640]],
+        [[38, 1105], [56, 1062], [100, 1002], [150, 951], [200, 899], [250, 848], [282, 800], [285, 758], [325, 700], [335, 660], [378, 646], [402, 668], [398, 700], [410, 728], [440, 725], [470, 740], [470, 760], [440, 770], [420, 800], [470, 815], [495, 860], [470, 872], [430, 868], [380, 870], [345, 874], [316, 906], [300, 922], [250, 961], [200, 1002], [150, 1042], [100, 1078], [62, 1103]]
+      ]
+    },
+    {
+      "name": "arm_shield",
+      "z": 45,
+      "grow": 3,
+      "growDark": 6,
+      "parent": "torso",
+      "pivot": [860, 600],
+      "polygons": [
+        [[840, 580], [905, 595], [945, 640], [950, 735], [905, 740], [865, 700], [845, 650]],
+        [[888, 468], [1050, 380], [1185, 478], [1172, 800], [1100, 968], [1070, 950], [960, 845], [915, 640]]
+      ]
+    },
+    {
+      "name": "leg_l",
+      "z": 20,
+      "parent": "root",
+      "pivot": [600, 840],
+      "polygons": [[[535, 830], [665, 830], [670, 880], [640, 960], [610, 1000], [605, 1180], [478, 1180], [480, 1040], [510, 960], [530, 900]]],
+      "fill": [[[540, 795], [670, 795], [670, 835], [540, 835]]]
+    },
+    {
+      "name": "leg_r",
+      "z": 22,
+      "parent": "root",
+      "pivot": [815, 850],
+      "polygons": [[[750, 840], [880, 850], [885, 920], [860, 980], [870, 1040], [978, 1080], [978, 1180], [775, 1180], [770, 1040], [775, 960], [755, 900]]],
+      "fill": [[[750, 805], [880, 805], [880, 850], [750, 850]]]
+    },
+    {
+      "name": "torso",
+      "z": 30,
+      "parent": "root",
+      "pivot": [710, 820],
+      "polygons": [[[468, 470], [520, 425], [620, 428], [700, 445], [800, 447], [870, 440], [895, 500], [870, 560], [850, 600], [858, 700], [875, 770], [872, 852], [800, 862], [745, 850], [700, 858], [640, 850], [560, 852], [552, 780], [572, 700], [585, 620], [565, 575], [470, 545]]],
+      "fill": [
+        [[560, 412], [860, 412], [860, 468], [560, 468]],
+        [[548, 565], [605, 565], [600, 725], [550, 725]],
+        [[840, 575], [890, 580], [890, 725], [845, 725]]
+      ]
+    },
+    {
+      "name": "cape",
+      "z": 10,
+      "parent": "torso",
+      "pivot": [710, 560],
+      "polygons": [],
+      "fill": [
+        [[500, 700], [560, 560], [600, 560], [600, 1000], [480, 1045], [320, 1060], [300, 990], [345, 890], [440, 800]],
+        [[600, 840], [800, 840], [800, 1000], [600, 1000]],
+        [[850, 620], [930, 640], [1040, 880], [1040, 1000], [960, 1000], [880, 900], [850, 800]]
+      ]
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
+import { AnimationLabScene } from './scenes/AnimationLabScene';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './constants';
+import type { Route } from '../core/route';
 
-export function createGame(parentId: string): Phaser.Game {
+export function createGame(parentId: string, route: Route = 'title'): Phaser.Game {
   return new Phaser.Game({
     type: Phaser.AUTO, // WebGL, with Canvas fallback
     parent: parentId,
@@ -21,6 +23,6 @@ export function createGame(parentId: string): Phaser.Game {
       antialias: true,
       powerPreference: 'high-performance',
     },
-    scene: [BootScene],
+    scene: route === 'lab' ? [AnimationLabScene] : [BootScene],
   });
 }

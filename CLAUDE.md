@@ -27,6 +27,9 @@ Personal, single-player, offline-capable anime fantasy gacha idle RPG for deskto
 - `npm run dev` — dev server (also on LAN for phone testing)
 - `npm test` — unit tests (Vitest)
 - `npm run build` — typecheck + production build to `dist/`
+- `node tools/cut-parts.mjs <heroId> [--debug <dir>]` — cut a hero's chibi master into rig parts (see docs/ANIMATION_GUIDE.md "How to add a hero")
+- `node tools/grid.mjs <in.png> <out.png> [step] [x,y,w,h] [scale]` — coordinate grid overlay for measuring part polygons
+- Animation Test Lab: open the app with `#lab` (navigating to the same URL with only a hash change does not reload; use a real reload when testing changes)
 
 ## Assets
 - Raw/original art: `assets-src/heroes/<heroId>/original/` (never edited in place).
